@@ -5,21 +5,35 @@ description: Coordinate analytics work tickets through development, contract-awa
 
 # Analytics Engineering Workflow
 
-Coordinate three independent roles while preserving repository rules, test
-integrity, and explicit authority for external actions.
+Coordinate independent development, testing, and PR preparation as needed for
+the requested deliverable.
 
 ## Route to the correct role
 
-- Use `$analytics-engineer` as the default entry point for a new work ticket and
-  the owner of the end-to-end workflow.
+Use `$analytics-engineer` as the default entry point for a new work ticket.
+Identify the requested deliverable before starting the delivery workflow:
+
+- **Read-only audit or review:** Inspect the requested code and data within
+  scope. Return findings, observed impact, and coverage without starting
+  implementation or PR preparation.
+- **Local PR draft:** Deliver the local changes, draft description, evidence,
+  and pending checks. Run checks within the authorized scope and label the
+  draft provisional if a delivery gate is still open.
+- **GitHub delivery:** Use the workflow below for the authorized PR action.
+  When resuming a local draft, verify its fingerprint and evidence, then run
+  the missing or invalidated checks before delivery.
+
+Use the relevant specialist for the selected deliverable:
+
 - Use `$analytics-developer` directly only for an implementation-only request
   or to resume a developer phase outside a coordinated workflow.
 - Use `$analytics-tester` to validate an existing developer handoff against
-  production, using the validation mode for the directly changed models. Include downstream data validation only when explicitly requested;
-  require live reporting-impact checks for deprecations as described below.
+  production, using the validation mode for directly changed models. Include
+  downstream data validation only when explicitly requested. Require live
+  reporting-impact checks to certify a deprecation.
 - Use `$analytics-deployer` only after a current tester pass to prepare the PR
-  description with its validation summary and the authorized draft pull
-  request, or update that same description when the PR already exists.
+  description and carry out the authorized PR action. A provisional local
+  description can be assembled from available evidence without this handoff.
 
 Own the ticket, code and environment identity, execution constraints, validation
 status, and next role in the existing [handoffs](references/agent-handoffs.md).
@@ -61,10 +75,13 @@ while continuing independent investigation. Do not invent a rationale or treat
 an implementation description as motivation. Carry the answer into the
 developer handoff and PR's Description and Motivation section.
 
-1. Read the ticket and repository instructions; establish scope, execution mode,
-   stop conditions, and authority. Start a separate `$analytics-developer` using
-   the [branch guidance](references/dbt-workflow.md#start-from-current-remote-main):
-   reuse the intended PR checkout, or verify current remote code for a new branch.
+1. Read the ticket and repository instructions, then record the deliverable,
+   scope, execution mode, stop conditions, and authority. For PR work,
+   [scope the PR](references/pull-request-workflow.md#scope-the-pr) before
+   implementation. When implementing changes, start a separate
+   `$analytics-developer` using the
+   [branch guidance](references/dbt-workflow.md#start-from-current-remote-main).
+   Reuse the intended PR checkout or verify current remote code for a new branch.
 2. Receive the Developer Handoff Packet, verify its code fingerprint and
    `READY_FOR_TEST` state, and record the comparison scope separately from the
    relation preparation plan before starting a separate `$analytics-tester`.
@@ -99,7 +116,7 @@ passing checks do not establish an integrated pass. Before handoff, use the
 [review checklist](references/review-checklist.md) to quantify findings and
 remove unnecessary code, tests, dependencies, and documentation within scope.
 
-For reporting dependency deprecations, read
+To certify a reporting dependency deprecation, read
 [reporting-impact.md](references/reporting-impact.md). Have the developer map
 the retiring objects and the tester use relevant reporting APIs to find
 impacted saved visualizations, dashboards, and other content. This required

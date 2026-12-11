@@ -23,6 +23,20 @@ and any intended replacements. The tester owns the live impact check before
 certifying the retirement. The coordinator routes unresolved impact back to
 development or asks the user for the necessary access or migration decision.
 
+For column retirements, record evidence by model and field. Trace each field
+through downstream dbt consumers using the manifest and compiled SQL as
+needed. Check explicit references, aliases, and wildcard pass-throughs. If
+the change also removes an upstream output, check that output for independent
+consumers. Keep the field-to-consumer map in the tester packet and group
+fields that share the same evidence.
+
+Use warehouse query or access history when available to look for direct SQL,
+exports, and usage outside the reporting API. Record the date range, included
+and excluded clients or roles, and whether the evidence identifies individual
+columns. A table-level read leaves column usage uncertain. A gap in query
+history leaves unobserved usage unresolved and does not replace live saved
+content checks.
+
 Use the reporting tool's available connector, API, or supported SDK with
 existing authorized credentials. Discover the correct tenant, API version, and
 permissions from project guidance or connection metadata; do not invent
@@ -82,6 +96,8 @@ identify predicted impact and clearly label what was not verified.
   content found **within that coverage**, not a universal guarantee.
 - Dependencies found: identify the affected assets and return unresolved
   breaking dependencies for migration or an explicit retirement decision.
+  For companion changes, record which release goes first and which public
+  fields and saved assets that order protects.
   An intended, authorized removal of content is not an unexpected regression;
   record the agreed action and timing without labeling it unaffected.
 - API unavailable, incomplete visibility, or unresolvable references: report

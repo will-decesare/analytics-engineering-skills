@@ -3,6 +3,7 @@
 ## Contents
 
 - [Establish authority and repository rules](#establish-authority-and-repository-rules)
+- [Scope the PR](#scope-the-pr)
 - [Maintain the original PR description](#maintain-the-original-pr-description)
 - [Gather evidence](#gather-evidence)
 - [Establish the motivation](#establish-the-motivation)
@@ -30,17 +31,20 @@
 - Link the issue, task, specification or relevant dependency PR when needed.
   Omit unrelated earlier PR versions and development-history references.
 
+## Scope the PR
+
+Aim for one decision for the reviewer per PR. Split changes that can ship
+independently, such as retiring unused columns and correcting calculations.
+Keep the tests and compatibility changes needed for a safe release with the
+change they support. Record release order when companion PRs must ship in
+sequence.
+
 ## Maintain the original PR description
 
-The original PR description is the single reviewer-facing summary. Put the
-following there, including results obtained after the PR was opened:
-
-- motivation and scope;
-- model grain and contract changes;
-- implementation approach;
-- development-versus-production validation;
-- migration, full-refresh, removal, or downstream BI impact;
-- work required before or after merge.
+Keep the repository's required headings. Give reviewers the reason for the
+change, what changes for consumers, what validation found, and any required
+release step. Include model grain, implementation details, or BI impact when
+they affect the review decision. Keep supporting evidence in the handoff.
 
 Update the existing validation section for retests, new evidence, changed
 row-level results, reporting-impact findings, and authorized deployment checks.
@@ -181,8 +185,8 @@ links to tasks or related PRs.>
 
 <Start with parse/compile/run/test summaries and actual model scope.>
 
-<Changed-column comparison table, followed by material key-metric differences
-with reasons and acceptance status. Use the format below.>
+<Comparison outcome and any material differences, with reasons and acceptance
+status. Use prose, bullets, or a table as described below.>
 
 <Required reporting-impact findings and unresolved limitations, if any.>
 
@@ -209,15 +213,16 @@ describe an intended result as validated unless the cited check actually ran.
 
 ## Write the validation section
 
-Keep prose concise without a rigid word or table limit. Use this order:
+Use a short paragraph or bullets for straightforward results. Use a table
+when it helps reviewers compare several material differences. Follow this order:
 
 1. **dbt execution:** quick separate parse, compile, run, and test summaries.
    Identify changed models and, only when explicitly requested, immediate
    downstream candidates. Report failures, skips, and warnings honestly. Say
    all scoped models compiled/ran/tested without failures only when evidence
    supports each claim. Parsing may be project-wide; report its actual scope.
-2. **Changed columns and causes:** summarize matches, then explain material
-   production-to-development differences using the cause-based table below.
+2. **Changed columns and causes:** summarize matches, then explain the cause
+   and impact of material production-to-development differences.
    Follow [full-validation.md](full-validation.md#explain-differences-by-cause)
    for impact units, category totals, verified examples, and acceptance evidence.
    Name the affected columns in the comparison scope or row descriptions;
@@ -225,15 +230,14 @@ Keep prose concise without a rigid word or table limit. Use this order:
    baseline, not an earlier development iteration. For negligible accepted
    metric drift, exact deltas may stay internal; state the demonstrated reason.
 3. **Large key-metric differences:** show production, development, the change,
-   the cause, and acceptance status in a table. Preserve significant numbers
+   the cause, and acceptance status. Preserve significant numbers
    even when accepted. Ask the user if acceptance is uncertain; logic-driven
    metric changes require explicit user acceptance for that behavior/scope.
 4. **Reporting impact and limitations:** include required live impact findings
    and actionable unresolved issues. Do not repeat them in generic to-do lists.
 
-Update the repository template's existing validation section; add one only if
-it is absent. Use this as a starting point, not a separate comment or mandatory
-checklist:
+Use the repository template's validation section, adding one if absent. Adapt
+the optional table formats below when the comparison calls for a table:
 
 ```markdown
 ## Validation of models
@@ -287,9 +291,9 @@ include a single short scope note that downstream data tests were not requested.
 
 Summarize selected-column differences and expected behavior; do not present
 matching aggregates as column parity or a subset comparison as whole-row
-parity. Use the same comparison scope on both sides. Publish representative,
-safe record and related-entity IDs in the cause table; keep exhaustive per-row
-inventories, extra samples, raw results, and commands in internal evidence.
+parity. Use the same comparison scope on both sides. Include a verified
+example when it clarifies a material difference. Keep row inventories, extra
+samples, raw results, and commands in the tester handoff.
 A durable, access-controlled evidence link is optional if useful and already available;
 do not substitute a list of local JSON files or create a new upload for it.
 

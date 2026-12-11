@@ -157,9 +157,11 @@ precisely what the selected all-column comparison must verify.
 
 ## Explain differences by cause
 
-For material data differences, prepare a cause-based table for the PR's
-validation section. Compare the tested development result with the actual
-production output over the declared population, window, and selected columns.
+For material data differences, prepare cause-based evidence for the tester
+handoff. Summarize it in the PR using the
+[validation guidance](pull-request-workflow.md#write-the-validation-section).
+Compare the tested development result with actual production output over the
+declared population, window, and selected columns.
 An earlier development iteration is not a production baseline. After a repair,
 recompute production comparisons rather than relabeling iteration-to-iteration
 counts. For a new model without a comparable production output, state that
@@ -196,7 +198,7 @@ Verify example identifiers and their related keys from the same row; do not
 pair a line ID with an order ID from another example. For aggregate models,
 use the actual grouping keys and reporting period rather than inventing a row ID. Keep exact category
 queries, memberships, metric definitions, and acceptance sources in the handoff
-so the deployer can publish the table without reconstructing the investigation.
+so the deployer can summarize the results without repeating the investigation.
 If a category has no safe record-level example, explain why instead of
 inventing one. Zero-difference or static-only validation can be summarized
 without a fabricated change table.
