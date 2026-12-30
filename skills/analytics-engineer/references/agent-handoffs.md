@@ -34,7 +34,8 @@ Every packet must include:
 - reporting-deprecation impact scope and check status, or `not applicable`,
   separate from optional downstream data validation;
 - authority already granted for commits, pushes, PR creation/description
-  updates, explicitly requested comments, and cleanup;
+  updates, explicitly requested comments, CI schema writes and retries,
+  and cleanup;
 - execution mode (normal delivery, diagnostic single attempt, local review, or
   read-only), allowed mutations/refreshes, stop/review conditions and retry scope;
 - completed stages and evidence, next/resume point, and warehouse resize limits
@@ -167,7 +168,7 @@ Include:
   validation starts with dbt outcomes before comparison tables and reasons;
 - for DAG changes, durable Before/After image URLs and confirmation both
   dropdowns render in the PR, or the precise screenshot-preparation blocker;
-- CI or dbt job state, never implying pending checks passed;
+- current PR head, CI check links, dbt run IDs if known, and status;
 - remaining pre-merge and post-merge work;
 - release coordination and exceptional post-merge actions for the PR, excluding
   routine smoke-test and production-verification reminders;
@@ -180,6 +181,28 @@ Address it to the analytics-engineer coordinator. The coordinator tells the
 user that the PR is ready for review only when the PR actually exists, the body
 has been verified, and all actions required by the authorized scope are
 complete.
+
+## CI diagnosis and retry handoff
+
+Extend the existing delivery record with:
+
+- the tested PR head or merge revision, dbt account, project, environment, job,
+  run and failed step, and PR check association;
+- per-cause failed nodes, counts, representative keys, physical inputs,
+  date bounds, and evidence from the CI artifact, production or base
+  comparison and any replay;
+- disposition per cause (production carryover, matched-input replay, or
+  confirmed PR defect), unresolved issues, and the next authorized action;
+- for retry preparation, the production/deferred revision and snapshot,
+  target schemas, cloned, deferred and rebuilt relations, verified imports or
+  compiled references, test result, and whether retry retains the schema;
+- for a retry, whether it reused the failed step or used a run-scoped override,
+  the new attempt ID, check association, status and who resumes monitoring;
+- for a code fix, the renewed tester pass, local commit SHA when authorized,
+  unpushed state, and approval needed for publication.
+
+The tester returns the diagnosis and verified preparation to the coordinator.
+The deployer returns the retry receipt or local-commit result to the coordinator.
 
 Role boundaries and routing are defined in [SKILL.md](../SKILL.md#preserve-role-boundaries).
 Report missing evidence or stale state rather than filling packet fields with

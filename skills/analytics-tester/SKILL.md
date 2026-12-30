@@ -71,6 +71,18 @@ rows to be identical includes all comparable columns in the named models.
 Neither mode authorizes additional downstream resources. Keep existing tests in the code;
 run only the relevant test nodes or focused comparison queries for this pass.
 
+## Diagnose CI failures
+
+For a failed PR check assigned by the coordinator, use
+[Monitor dbt CI](../analytics-engineer/references/pull-request-workflow.md#monitor-dbt-ci).
+Verify the run revision, inspect actual test inputs, and distinguish confirmed
+production carryover, cases that need equivalent-input replay, and PR defects
+per failure. For an authorized replay, prepare only the specified CI relations
+and verify the same production inputs and compiled references. Return the
+diagnosis and readiness evidence in the [CI handoff](../analytics-engineer/references/agent-handoffs.md#ci-diagnosis-and-retry-handoff).
+The deployer starts the retry. Route code defects back to the coordinator for
+developer repair and independent retesting.
+
 ## Gate and route the result
 
 Apply the difference-acceptance rules in

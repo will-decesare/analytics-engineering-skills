@@ -89,6 +89,21 @@ Read:
    migrations. Routine smoke testing is expected operational work and should
    not appear as a PR to-do; this does not grant new production authority.
 
+## Retry CI or commit a local repair
+
+Use [Monitor dbt CI](../analytics-engineer/references/pull-request-workflow.md#monitor-dbt-ci)
+when the coordinator assigns a follow-up. For an unchanged-code CI retry,
+verify the tester's schema-preparation handoff, authorization and current
+PR revision. This retry does not require a new tester pass. Start it through
+the configured dbt MCP server and return the verified attempt ID and status
+to the coordinator for continued monitoring.
+
+For a confirmed code defect, require a new independent tester pass tied to
+the repair diff. Create the authorized local commit for review, verify it
+contains the tested changes, and return the SHA and test evidence. Stop
+before pushing or changing PR readiness until publication is authorized.
+Record both paths in the [CI handoff](../analytics-engineer/references/agent-handoffs.md#ci-diagnosis-and-retry-handoff).
+
 ## Describe the final state
 
 Use the current production comparison, actual model/field names, and a short

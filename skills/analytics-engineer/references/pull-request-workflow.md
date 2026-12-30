@@ -11,6 +11,7 @@
 - [Write the validation section](#write-the-validation-section)
 - [Draft or create the PR](#draft-or-create-the-pr)
 - [Verify and maintain the PR](#verify-and-maintain-the-pr)
+- [Monitor dbt CI](#monitor-dbt-ci)
 
 ## Establish authority and repository rules
 
@@ -337,7 +338,7 @@ comment. The creation steps below apply only when a new PR is needed.
   After the PR is verified, honor any existing retention decision; ask about
   the exact schemas only if unanswered. Never delete them without authorization,
   and re-check active use before cleanup.
-- Inspect CI or dbt job status; do not claim success while checks are pending.
+- Return check links and status to the coordinator for [CI monitoring](#monitor-dbt-ci).
 - Update the original description's relevant sections when validation results,
   scope, migration instructions, or reporting impact change. Keep one current
   validation summary, not a series of appended updates. Do not post a separate
@@ -345,3 +346,110 @@ comment. The creation steps below apply only when a new PR is needed.
 - After merge, follow the documented deployment workflow and complete the
   production row-level validation and to-do list. Do not deploy or mutate
   production merely because the PR merged.
+
+## Monitor dbt CI
+
+The analytics-engineer coordinator owns follow-through. When a PR is ready for
+review and its CI check triggers, match the run to the repository, PR, tested
+head or verified merge revision, dbt account, project, environment and job.
+Use the PR check link and the configured dbt MCP server. A manually triggered
+run may not update the PR check. Verify which check it serves.
+
+Poll active runs at reasonable intervals until they finish. Follow replacement
+attempts and discard results for a superseded head. A pass closes the loop
+without a PR update or another run. A canceled or missing run, or a missing
+connection, is a blocker to report. If the configured dbt tool returns an
+authentication error, give the user the connection name and resume the same run
+after reauthentication. If the tool itself is unavailable, distinguish that
+from expired credentials. Respect repository tool-selection rules.
+
+### Diagnose failed checks
+
+Send the revision, run and permitted scope to an independent analytics-tester.
+Use dbt MCP to read the command, failed step, logs, `run_results.json` and the
+manifest or compiled SQL for the actual test step. Trace skipped checks to
+their first error. If the artifacts are unavailable, use authorized warehouse
+query history tied to the exact run ID and read-only replays of the same SQL.
+A successful SQL query can still return rows that fail a dbt assertion.
+
+For each failure, identify the assertion, failed keys and counts, and physical
+relation on each side. Check CI selectors, clone and deferral resolution,
+source freshness, date windows, and whether the analysis compares a rebuilt
+CI model with a persisted production downstream model. Compare with the same
+check in production. Where production parity alone is inconclusive, replay
+the test on the base and PR revisions with equivalent inputs and time bounds
+in an isolated schema. A green job that skipped the test is insufficient
+evidence. Record mixed causes separately, even inside a single test. Return
+the CI diagnosis and any preparation plan in the shared handoff.
+
+### Route each cause
+
+1. **Confirmed production carryover.** Require comparable evidence that the
+   base or production has the same failure independently of this PR. Record
+   it and report the actual CI status. Take no PR or job action for this
+   cause. If another failure has a different cause, handle it separately.
+2. **Needs a matched-input replay.** Route schema preparation to the tester
+   and the CI retry to the deployer, using the procedure below. Keep the
+   code revision and assertions fixed while testing the input hypothesis.
+   If the retry still fails, classify the remaining failures from its
+   evidence. Repeat only when a new diagnosis identifies a concrete change
+   to the inputs or execution. Report missing access, an exhausted retry
+   budget, or inconclusive evidence instead of repeating the same run.
+3. **Confirmed PR defect.** Route the smallest local fix to the developer.
+   Have the tester rerun the failing check on the fix, confirm the defect
+   clears, and renew affected validation. After a tester pass, the deployer commits the verified diff
+   locally when authorized. Present the local commit, test results, and PR
+   and run links for human review. Keep the repair local until publication is
+   authorized. If a draft conversion is warranted, do it only with authority
+   to change PR state. On an approved push, verify the new head and resume
+   monitoring. Mark ready only when authorized and repository gates allow it.
+
+### Prepare equivalent inputs and retry
+
+1. Read the job definition and prior run steps through the configured dbt MCP
+   server. Verify the exact PR revision, defer target, destination schemas and
+   any custom schema suffixes. Check for an active writer and establish
+   whether a retry reuses the schema, clears it, or recompiles its steps.
+2. With the recorded authority, prepare only the necessary CI relations.
+   Clone or defer unchanged inputs to the verified production snapshot.
+   Where a test compares two dependent relations, rebuild the counterpart
+   from the same CI parents and the same unchanged production inputs.
+   For an incremental counterpart, clone the production state into the
+   CI destination first when needed and replay its supported window. Preserve
+   archives and existing history. Keep every write in the approved CI or
+   isolated validation schema. Verify physical references after compilation
+   and run the narrow assertion when practical.
+3. Return the prepared schemas, exact relation mapping and check result to
+   the coordinator. The deployer verifies the same head and starts the
+   authorized retry via the configured dbt MCP server. Prefer retrying the
+   failed step when it will reuse the prepared schema and see its relations.
+   If the job resets the schema or deferral would bypass the preparation,
+   use an authorized run-scoped schema or step override that prepares the
+   inputs before the same tests run. Do not change the standing job or launch
+   a production job. Read back the new attempt ID, status, revision, target
+   and its PR-check association. If initiation returns an ambiguous result,
+   look for the attempt before sending another trigger.
+4. The coordinator monitors the new attempt and re-enters the diagnosis loop
+   if it fails. Distinguish matched-input validation from the status of any
+   original GitHub check. A local replay cannot turn a failed check green.
+
+### Example from holiday gift reporting
+
+The slim CI selector built line-item sales and the subscription dimension.
+Its test selection also included assertions whose other inputs fell outside
+the build selection. The shipping assertion still read production cost allocations, and its history assertion
+still read the saved production Golden history. Recomputing allocation with
+the same CI sales and production shipment inputs moved the shipping assertion
+from 9,513 failures to zero. The history assertion had 60 mismatched daily
+rows. Half came from one intentionally reclassified gift subscription. The
+other half came from a pre-existing latest-line tie at the same timestamp,
+where production and CI selected different gift flags. The tester separated
+the two causes by comparing the failed subscription-day keys and tracing
+each subscription to its order lines.
+
+The preparation rebuilt allocations in the PR schema, cloned the production
+Golden snapshot into the PR mart schema and replayed its 30-day window against
+the rebuilt CI subscription dimension. The deployer retried the failed step
+through dbt MCP on the same revision. The replay window, model selection,
+and reason to choose retry over a fresh run all came from that job's
+configuration rather than a workflow default.
