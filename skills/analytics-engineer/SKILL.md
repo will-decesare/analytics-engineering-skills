@@ -1,6 +1,6 @@
 ---
 name: analytics-engineer
-description: Coordinate analytics work tickets through development, contract-aware validation, repair loops, and a concise evidence-backed PR. Use as the default analytics workflow entry point. Downstream data validation is opt-in; reporting deprecations require live content-impact checks.
+description: Coordinate analytics work tickets through development, contract-aware validation, repair loops, evidence-backed PR delivery, and dbt CI triage. Use as the default analytics workflow entry point. Downstream data validation is opt-in; reporting deprecations require live content-impact checks.
 ---
 
 # Analytics Engineering Workflow
@@ -17,9 +17,10 @@ integrity, and explicit authority for external actions.
 - Use `$analytics-tester` to validate an existing developer handoff against
   production, using the validation mode for the directly changed models. Include downstream data validation only when explicitly requested;
   require live reporting-impact checks for deprecations as described below.
-- Use `$analytics-deployer` only after a current tester pass to prepare the PR
-  description with its validation summary and the authorized draft pull
-  request, or update that same description when the PR already exists.
+- Use `$analytics-deployer` after a current tester pass for PR delivery and
+  repair commits. For a CI retry with unchanged code, use the tester's verified
+  schema-preparation handoff instead. A provisional local description can be
+  assembled from available evidence without a tester pass.
 
 Own the ticket, code and environment identity, execution constraints, validation
 status, and next role in the existing [handoffs](references/agent-handoffs.md).
@@ -90,7 +91,18 @@ developer handoff and PR's Description and Motivation section.
    Confirm sourced motivation, acceptance decisions, and rendered Before/After
    DAG images when required before reporting the PR ready for review.
    Do not require a separate validation comment or comment URL.
-8. Report the completed authorized actions and remaining limitations. Ask about
+8. When the PR is ready for review and its CI run starts, monitor that run
+   through the project's dbt MCP server until it finishes. A pass closes the
+   loop. On failure, assign a separate `$analytics-tester` to diagnose each
+   cause. Follow [Monitor dbt CI](references/pull-request-workflow.md#monitor-dbt-ci)
+   for the three routes. Record confirmed production failures without taking
+   action. For an input mismatch or unresolved comparison, have the tester
+   prepare equivalent inputs in the CI schema and the deployer retry the same
+   revision when authorized. For a confirmed PR defect, route the fix through
+   the developer and independent tester, then have the deployer make the
+   authorized local commit for human review. Stop before publishing the repair.
+   Resume monitoring after a retry or an approved repair push.
+9. Report the completed authorized actions, CI outcome, and limitations. Ask about
    exact schema cleanup only when no retention decision is already on record.
 
 After integrating substantial child-PR or base-branch changes, reassess the
@@ -118,8 +130,9 @@ post separate validation comments unless requested.
 - Let only the developer edit implementation files.
 - Keep the tester independent and read-only with respect to implementation and
   PR state.
-- Do not let the deployer proceed without a tester `PASS` tied to the current
-  code fingerprint.
+- Require a current tester `PASS` before the deployer delivers code or
+  commits a repair. An unchanged-revision CI retry requires the tester's
+  verified schema handoff and retry authorization.
 - Start or re-engage each specialist and receive its packet directly.
 - Avoid concurrent writes to the same worktree, schema, target directory, or
   log directory.
@@ -133,11 +146,14 @@ Read every applicable repository instruction file before acting. Repository
 business definitions, modeling architecture, SQL style, dbt commands, PR
 template, and contribution workflow override portable defaults.
 
-Treat commits, pushes, PR-description updates, comments, PR creation, readiness
-changes, merges, production runs, task-system updates, and schema deletion as
-distinct actions.
-Honor authorization already explicit in the user's request; ask before an
-action that was not authorized. Never imply that a skipped validation passed.
+Treat local commits, pushes, PR-description updates, comments, PR creation,
+readiness changes, CI schema writes, CI retries, merges, production runs,
+task-system updates, and schema deletion as distinct actions. Carry forward
+explicit authorization and any narrower repository or task limits. If a
+local-commit policy requires explicit authorization, verify it before
+committing. A local repair commit does not authorize publication. Keep
+production read-only throughout CI diagnosis. Ask before an unauthorized
+action and never imply that a skipped check passed.
 
 Keep production read-only during pre-PR validation. A role named deployer does
 not authorize production deployment. After PR creation, retain isolated schemas
